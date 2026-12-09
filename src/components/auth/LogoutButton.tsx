@@ -19,17 +19,23 @@ export default function LogoutButton({
   const navigate = useNavigate();
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
 
-  const handleLogout = () => {
-    // 1. Limpa o token/usuário do localStorage + state
-    logout();
+  const [erro, setErro] = useState(false);
+  const [saindo, setSaindo] = useState(false);
 
-    navigate(redirecionarPara, { replace: true });
+  const handleLogout = async () => {
+    // 1. Limpa o token/usuário do localStorage + state
+    setSaindo(true); setErro(false);
+    try {
+      await logout();
+      navigate(redirecionarPara, { replace: true });
+    } catch { setErro(true); } finally { setSaindo(false); }
   };
 
   return (
     <>
     <button
       type="button"
+      disabled={saindo}
       onClick={() => confirmar ? setConfirmacaoAberta(true) : handleLogout()}
       style={{
         padding: '8px 16px',
@@ -49,7 +55,8 @@ export default function LogoutButton({
     >
       Sair
     </button>
-    {confirmacaoAberta && <ModalConfirmacao titulo="Sair da conta?" mensagem="Deseja realmente sair da sua conta?" confirmar="Sair" aoCancelar={() => setConfirmacaoAberta(false)} aoConfirmar={handleLogout} />}
+    {erro && <p role="alert">Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.</p>}
+    {confirmacaoAberta && <ModalConfirmacao titulo="Sair da conta?" mensagem="Deseja realmente sair da sua conta?" confirmar="Sair" aoCancelar={() => setConfirmacaoAberta(false)} aoConfirmar={() => { setConfirmacaoAberta(false); void handleLogout(); }} />}
     </>
   );
 }

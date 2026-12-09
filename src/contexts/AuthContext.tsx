@@ -1,11 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from 'react';
+import axios from 'axios';
 import { authService } from '../services/auth.service';
 import type { Usuario } from '../types';
 
@@ -13,68 +7,71 @@ interface AuthContextType {
   usuario: Usuario | null;
   carregando: boolean;
   autenticado: boolean;
+  erroSessao: boolean;
+  tentarNovamente: () => void;
   login: (usuario: Usuario, token: string) => void;
-  logout: () => void;
+  logout: (revogar?: boolean) => Promise<void>;
 }
-
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [usuario, setUsuario] = useState<Usuario | null>(() =>
-    authService.getUsuario()
-  );
+  const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [erroSessao, setErroSessao] = useState(false);
+  const geracao = useRef(0);
 
-  // Valida o token ao montar o app
-  useEffect(() => {
-    const validar = async () => {
-      const token = authService.getToken();
-      if (!token) {
-        setUsuario(null);
-        setCarregando(false);
-        return;
-      }
-      try {
-        const dados = await authService.me();
-        setUsuario(dados);
-        localStorage.setItem('usuario', JSON.stringify(dados));
-      } catch {
-        authService.logout();
-        setUsuario(null);
-      } finally {
-        setCarregando(false);
-      }
-    };
-    validar();
+  const validar = useCallback(async () => {
+    const atual = ++geracao.current;
+    const token = authService.getToken();
+    setUsuario(null);
+    setErroSessao(false);
+    if (!token) { setCarregando(false); return; }
+    setCarregando(true);
+    try {
+      const dados = await authService.me();
+      if (atual !== geracao.current || authService.getToken() !== token) return;
+      localStorage.setItem('usuario', JSON.stringify(dados));
+      setUsuario(dados);
+    } catch (erro) {
+      if (atual !== geracao.current || authService.getToken() !== token) return;
+      if (axios.isAxiosError(erro) && erro.response?.status === 401) authService.logout();
+      else setErroSessao(true);
+    } finally {
+      if (atual === geracao.current && authService.getToken() === token) setCarregando(false);
+      else if (atual === geracao.current && !authService.getToken()) setCarregando(false);
+    }
   }, []);
+
+  useEffect(() => {
+    let ativo = true;
+    const contador = geracao;
+    Promise.resolve().then(() => { if (ativo) void validar(); });
+    const sincronizar = (evento: StorageEvent) => {
+      if (evento.key === 'token' || evento.key === null) void validar();
+    };
+    window.addEventListener('storage', sincronizar);
+    return () => { ativo = false; contador.current++; window.removeEventListener('storage', sincronizar); };
+  }, [validar]);
 
   const login = useCallback((user: Usuario, token: string) => {
-    localStorage.setItem('token', token);
+    geracao.current++;
     localStorage.setItem('usuario', JSON.stringify(user));
-    setUsuario(user);
+    localStorage.setItem('token', token);
+    setErroSessao(false); setCarregando(false); setUsuario(user);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async (revogar = true) => {
+    const token = authService.getToken();
+    if (revogar && token) await authService.revogarSessao(token);
+    if (authService.getToken() !== token) return;
+    geracao.current++;
     authService.logout();
-    setUsuario(null);
+    setUsuario(null); setErroSessao(false); setCarregando(false);
   }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        usuario,
-        carregando,
-        autenticado: !!usuario,
-        login,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ usuario, carregando, autenticado: !!usuario, erroSessao, tentarNovamente: () => { void validar(); }, login, logout }}>{children}</AuthContext.Provider>;
 }
 
-// Context and provider share a module to keep the public auth API stable.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);

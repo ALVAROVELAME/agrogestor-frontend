@@ -26,6 +26,18 @@ describe('autenticação e rebanho', () => {
     expect(post).toHaveBeenCalledWith('/api/animais', expect.objectContaining({ categoria: 'VACA_SECA' }));
     expect(animal.categoria).toBe('Vaca Seca');
   });
+  it('não apaga uma nova sessão quando a exclusão anterior termina', async () => {
+    localStorage.setItem('token', 'antigo');
+    let resolver!: (value: { data: { mensagem: string } }) => void;
+    vi.spyOn(api, 'delete').mockImplementation(() => new Promise(r => { resolver = r; }));
+    const pendente = authService.excluirConta({ senha: 'senha' });
+    localStorage.setItem('token', 'novo');
+    localStorage.setItem('usuario', JSON.stringify({ nome: 'Novo' }));
+    resolver({ data: { mensagem: 'ok' } });
+    await pendente;
+    expect(localStorage.getItem('token')).toBe('novo');
+    expect(authService.getUsuario()?.nome).toBe('Novo');
+  });
   it('apaga dados locais apenas após exclusão de conta bem-sucedida', async () => {
     localStorage.setItem('token', 'abc');
     vi.spyOn(api, 'delete').mockRejectedValueOnce(new Error('erro')).mockResolvedValueOnce({ data: { mensagem: 'ok' } });

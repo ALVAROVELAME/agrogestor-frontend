@@ -27,7 +27,7 @@ describe('entrada e saída da sessão', () => {
     localStorage.setItem('token', 'valido');
     api.defaults.adapter = async (config) => {
       throw new AxiosError('Senha incorreta', 'ERR_BAD_REQUEST', config, undefined, {
-        config, status: 401, statusText: 'Unauthorized', headers: {},
+        config, status: 403, statusText: 'Forbidden', headers: {},
         data: { mensagem: 'Senha incorreta. Exclusão cancelada.' },
       });
     };
@@ -55,6 +55,7 @@ describe('entrada e saída da sessão', () => {
     localStorage.setItem('token', 'valido');
     localStorage.setItem('usuario', JSON.stringify({ nome: 'Ana', email: 'ana@example.com' }));
     vi.spyOn(authService, 'me').mockResolvedValue({ nome: 'Ana', email: 'ana@example.com' });
+    vi.spyOn(authService, 'revogarSessao').mockResolvedValue();
     renderApp();
     expect(await screen.findByText('Aplicativo')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Sair' }));

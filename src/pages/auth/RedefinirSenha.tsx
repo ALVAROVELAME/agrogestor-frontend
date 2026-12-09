@@ -24,7 +24,7 @@ export default function RedefinirSenha() {
     setErro(''); setEnviando(true);
     try {
       await api.post('/api/auth/reset-password', { token, senha });
-      logout();
+      await logout(false);
       setSenha(''); setConfirmacao(''); setConcluido(true);
       navigate('/reset-password', { replace: true });
     } catch (e: unknown) {

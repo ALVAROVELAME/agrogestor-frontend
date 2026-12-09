@@ -291,14 +291,16 @@ export default function Dashboard() {
     setExcluindo(true);
     setErroExcluir(null);
     try {
+      const token = authService.getToken();
       await authService.excluirConta({ senha: senhaExcluir });
+      if (authService.getToken() && authService.getToken() !== token) return;
       localStorage.removeItem(STORAGE_KEY);
       window.location.href = '/';
     } catch (err: unknown) {
       const apiErr = err as ErroApi;
       setErroExcluir(
         apiErr?.response?.data?.mensagem ||
-          'Não foi possível excluir a conta. Verifique sua senha.'
+          'Não foi possível confirmar a exclusão. Ela pode ter sido concluída; tente entrar novamente para verificar.'
       );
       setExcluindo(false);
     }

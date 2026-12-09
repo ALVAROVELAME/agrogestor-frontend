@@ -31,6 +31,10 @@ export const authService = {
     return data;
   },
 
+  async revogarSessao(token: string): Promise<void> {
+    await api.post('/api/auth/logout', undefined, { headers: { Authorization: `Bearer ${token}` } });
+  },
+
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -64,12 +68,12 @@ export const authService = {
    * Após sucesso, limpa o localStorage.
    */
   async excluirConta(dados: ExcluirContaDTO): Promise<MensagemRespostaDTO> {
+    const token = localStorage.getItem(TOKEN_KEY);
     const { data } = await api.delete<MensagemRespostaDTO>('/api/usuarios/me', {
       data: dados,
     });
-    // Limpa os dados locais após exclusão bem-sucedida
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    // Não apaga uma sessão iniciada enquanto a solicitação estava pendente.
+    if (localStorage.getItem(TOKEN_KEY) === token) this.logout();
     return data;
   },
 

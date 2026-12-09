@@ -6,7 +6,7 @@ Este repositório contém **somente o frontend**. O funcionamento das áreas aut
 
 ## Funcionalidades
 
-- **Acesso e conta:** cadastro, login, confirmação de e-mail, recuperação e redefinição de senha, logout e exclusão de conta.
+- **Acesso e conta:** cadastro, login, confirmação de e-mail, recuperação e redefinição de senha, logout com revogação das sessões e exclusão de conta.
 - **Visão geral e rebanho:** cadastro, edição, exclusão, filtros e indicadores calculados a partir dos dados atuais dos animais.
 - **Gestão:** ficha complementar do animal, ordenhas, tarefas, eventos de saúde e reprodução e lançamentos financeiros.
 - **Relatórios:** filtros por nome, brinco e categoria, indicadores, distribuição do rebanho e exportação para Excel.
@@ -143,7 +143,7 @@ Principais recursos consumidos:
 
 | Recursos | Endpoints |
 | --- | --- |
-| Autenticação | `/api/auth/login`, `/api/auth/me`, `/api/auth/confirmar`, `/api/auth/forgot-password`, `/api/auth/reset-password` |
+| Autenticação | `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/auth/confirmar`, `/api/auth/forgot-password`, `/api/auth/reset-password` |
 | Conta | `/api/usuarios`, `/api/usuarios/me` |
 | Rebanho e ficha | `/api/animais`, `/api/animais/:id`, `/api/animais/:id/ficha` |
 | Gestão | `/api/producoes`, `/api/tarefas`, `/api/eventos`, `/api/financeiro/lancamentos` |
