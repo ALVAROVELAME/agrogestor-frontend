@@ -14,7 +14,7 @@ Este repositório contém **somente o frontend**. O funcionamento das áreas aut
 - **Navegação:** busca de comandos com `Ctrl+K` ou `Cmd+K`, menu móvel e barra lateral recolhível no desktop. Clique no logo para recolher ou expandir a barra.
 - **Páginas públicas:** apresentação do produto, status, termos de uso e política de privacidade.
 
-A interface inclui recursos como identificação acessível de controles, navegação por teclado, modais de confirmação e suporte a movimento reduzido. Essas medidas não substituem uma auditoria completa de acessibilidade.
+A interface inclui recursos como identificação acessível de controles, navegação por teclado, modais de confirmação e suporte a movimento reduzido.
 
 ## Tecnologias
 
@@ -30,7 +30,7 @@ As versões exatas instaladas estão em `package-lock.json`.
 
 ### Pré-requisitos
 
-- Node.js **20.19 ou superior na linha 20**, ou **22.12 ou superior**. O Vite 8 não oferece suporte ao Node 21.
+- Node.js **20.19 ou superior na linha 20**, ou **22.12 ou superior**.
 - npm e acesso a uma API AgroGestor compatível.
 
 ### Instalação
@@ -151,11 +151,11 @@ Principais recursos consumidos:
 
 As listagens de ordenhas, tarefas, eventos e lançamentos são paginadas; o serviço percorre as páginas para reunir os registros. O serviço de animais converte os nomes das categorias entre a interface e a API. Para métodos HTTP e formatos atuais, consulte os arquivos em `src/services/`.
 
-O navegador armazena o token e os dados básicos do usuário em `localStorage`, além das preferências de tema e de barra lateral. Os dados de gestão são carregados e salvos pela API; **não há modo offline de rebanho**. A importação JSON cria os animais na API um por um.
+O navegador armazena o token e os dados básicos do usuário em `localStorage`, além das preferências de tema e de barra lateral. Os dados de gestão são carregados e salvos pela API. A importação JSON cria os animais na API um por um.
 
 ## Testes
 
-Os testes estão agrupados por domínio em `src/test/`. Eles exercitam componentes, hooks, serviços e fluxos como autenticação, navegação, gestão e geração de planilhas. As chamadas à API são simuladas; a suíte não substitui testes de integração com o backend real, testes de ponta a ponta ou verificações visuais e de acessibilidade em navegadores e dispositivos.
+Os testes estão agrupados por domínio em `src/test/`. Eles exercitam componentes, hooks, serviços e fluxos como autenticação, navegação, gestão e geração de planilhas. As chamadas à API são simuladas.
 
 Para rodar apenas um arquivo:
 

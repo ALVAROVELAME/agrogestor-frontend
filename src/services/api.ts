@@ -37,8 +37,10 @@ api.interceptors.response.use(
     const authorization = error?.config?.headers?.Authorization;
     const isDashboard = window.location.pathname === '/dashboard' || window.location.pathname.startsWith('/dashboard/');
     const isPublicAuth = url.includes('/api/auth/login') || url.includes('/api/auth/confirmar');
+    const senhaExclusaoIncorreta = url === '/api/usuarios/me' && error?.config?.method?.toLowerCase() === 'delete'
+      && error?.response?.data?.mensagem === 'Senha incorreta. Exclusão cancelada.';
 
-    if (status === 401 && isDashboard && !isPublicAuth && token && authorization === `Bearer ${token}`) {
+    if (status === 401 && isDashboard && !isPublicAuth && !senhaExclusaoIncorreta && token && authorization === `Bearer ${token}`) {
       localStorage.removeItem('token');
       localStorage.removeItem('usuario');
       window.location.href = '/login';

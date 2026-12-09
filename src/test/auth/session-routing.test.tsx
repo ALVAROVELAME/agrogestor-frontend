@@ -22,6 +22,19 @@ function renderApp() {
 }
 
 describe('entrada e saída da sessão', () => {
+  it('mantém a sessão quando a senha de exclusão está incorreta', async () => {
+    window.history.replaceState({}, '', '/dashboard');
+    localStorage.setItem('token', 'valido');
+    api.defaults.adapter = async (config) => {
+      throw new AxiosError('Senha incorreta', 'ERR_BAD_REQUEST', config, undefined, {
+        config, status: 401, statusText: 'Unauthorized', headers: {},
+        data: { mensagem: 'Senha incorreta. Exclusão cancelada.' },
+      });
+    };
+    await expect(authService.excluirConta({ senha: 'errada' })).rejects.toThrow();
+    expect(localStorage.getItem('token')).toBe('valido');
+    expect(window.location.pathname).toBe('/dashboard');
+  });
   it('abre a página institucional sem sessão', async () => {
     renderApp();
     expect(await screen.findByText('Página institucional')).toBeInTheDocument();
